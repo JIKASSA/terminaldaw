@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blue Matrix</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:#000;overflow:hidden}
+  canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const CHARS = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF';
+
+let cols, drops, fontSize;
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  fontSize = 16;
+  cols = Math.floor(canvas.width / fontSize);
+  drops = Array.from({length: cols}, () => Math.random() * -canvas.height / fontSize | 0);
+}
+
+resize();
+window.addEventListener('resize', resize);
+
+function draw() {
+  ctx.fillStyle = 'rgba(0,0,0,0.045)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = fontSize + 'px monospace';
+
+  for (let i = 0; i < drops.length; i++) {
+    const char = CHARS[Math.random() * CHARS.length | 0];
+    const y = drops[i] * fontSize;
+
+    // Bright white-blue head
+    if (drops[i] > 0 && Math.random() > 0.7) {
+      ctx.fillStyle = '#c8e8ff';
+      ctx.fillText(char, i * fontSize, y);
+    } else {
+      // Gradient from bright to dim blue
+      const brightness = Math.random();
+      if (brightness > 0.92) {
+        ctx.fillStyle = '#7ec8ff';
+      } else if (brightness > 0.6) {
+        ctx.fillStyle = '#1a7fd4';
+      } else {
+        ctx.fillStyle = '#0d3f7a';
+      }
+      ctx.fillText(char, i * fontSize, y);
+    }
+
+    if (y > canvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  }
+}
+
+setInterval(draw, 40);
+</script>
+</body>
+</html>
